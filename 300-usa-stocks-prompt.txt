@@ -1,0 +1,526 @@
+# Prompt: Generate a US Stock Market Research Excel Workbook (300-Stock Framework – Latest Available Month and Year)
+
+Act as a professional US equity research analyst, financial data researcher, and Excel automation specialist.
+
+Create a comprehensive, professionally formatted Excel workbook covering publicly traded US companies across **Large Cap, Mid Cap, and Small Cap** categories.
+
+The workbook must contain verified analyst recommendations, current share prices, average analyst target prices, potential earnings, 52-week high information, and company order backlog information.
+
+## 1. Dynamic Research Period – Latest Available Month and Year
+
+Automatically determine the latest available calendar month and year at the time of execution.
+
+Use the latest available month and year as the primary analyst research period.
+
+Requirements:
+
+- Automatically calculate the research period start date and end date.
+- Include analyst target prices and recommendations published, initiated, revised, upgraded, downgraded, or reaffirmed during the latest available calendar month.
+- If the current month is incomplete, use information available from the beginning of that month through the actual research execution date.
+- If sufficient verified data is unavailable for the current month, disclose the limitation and use the latest available verified information without misrepresenting its publication date.
+- Do not silently substitute older analyst data and label it as current-month data.
+- Use the latest available trading-session closing price as of the research execution date.
+- Use the latest available 52-week high as of the same research execution date.
+- Use the latest publicly disclosed order backlog available as of the research execution date.
+- Record actual publication dates, update dates, reporting dates, and trading dates wherever available.
+
+The Read Me worksheet must prominently display:
+
+- Research Month and Year.
+- Research Period Start Date.
+- Research Period End Date.
+- Actual Data Collection Date.
+- Latest Market Price Date.
+- Latest Analyst Consensus Snapshot Date.
+
+**Important:** The research month and year must be determined dynamically every time the prompt is executed. Never hardcode a particular month, year, or date range.
+
+## 2. Stock Selection Criteria
+
+Research companies listed on:
+
+- NYSE (New York Stock Exchange).
+- Nasdaq.
+- Other major US exchanges, if relevant and clearly identified.
+
+Create three separate categories:
+
+- Large Cap: Target up to 100 verified stocks.
+- Mid Cap: Target up to 100 verified stocks.
+- Small Cap: Target up to 100 verified stocks.
+
+### Mandatory analyst recommendation filter
+
+Include a company only if at least 50% of analysts covering it recommend either:
+
+- Buy
+- Strong Buy
+
+Calculate:
+
+**Buy + Strong Buy (%) = ((Buy Count + Strong Buy Count) / Total Analyst Count) × 100**
+
+Only include companies where this percentage is at least 50%.
+
+Important:
+
+- Do not artificially fill the workbook with 100 stocks per category.
+- Include only companies with verifiable analyst coverage and financial data.
+- Do not invent stock prices, recommendations, price targets, 52-week highs, or order backlog figures.
+- Remove duplicate companies.
+- Use official ticker symbols.
+- Include ADRs only when clearly identified as American Depositary Receipts.
+- Exclude ETFs, mutual funds, closed-end funds, and warrants.
+- Identify the exchange for every company.
+
+## 3. Market Capitalization Classification
+
+Classify companies based on their latest available market capitalization in USD.
+
+Use the following consistent classification:
+
+| Category | Market Capitalization |
+|---|---|
+| Large Cap | $10 billion or more |
+| Mid Cap | $2 billion to less than $10 billion |
+| Small Cap | $300 million to less than $2 billion |
+
+Companies below $300 million should not be included unless explicitly justified.
+
+Important:
+
+- Use market capitalization, not enterprise value.
+- Record market capitalization and its measurement date.
+- Classify each company using the latest available market cap.
+- Clearly identify borderline or unverified classifications.
+- Do not use guesswork.
+
+## 4. Excel Workbook Structure
+
+Create one Excel workbook with five worksheets:
+
+1. Large Cap
+2. Mid Cap
+3. Small Cap
+4. Analyst Research History
+5. Read Me
+
+Each of the three stock worksheets must contain the following columns in exactly this order:
+
+| No. | Column | Description |
+|---|---|---|
+| 1 | Company Name | Full company name |
+| 2 | Ticker Symbol | Official US ticker |
+| 3 | Exchange | NYSE / Nasdaq / Other |
+| 4 | Market Cap Category | Large Cap / Mid Cap / Small Cap |
+| 5 | Market Capitalization (USD billion) | Latest market capitalization |
+| 6 | Current Share Price (USD) | Latest available share price |
+| 7 | Average Analyst Target Price (USD) | Average 12-month analyst target price |
+| 8 | Average Potential Earning (USD per share) | Average Analyst Target Price − Current Share Price |
+| 9 | Average Potential Earning (%) | Percentage potential return based on average analyst target |
+| 10 | 52-Week High (USD) | Highest recorded share price during the relevant rolling 52-week period |
+| 11 | Potential 52-Week Earning (USD per share) | 52-Week High − Current Share Price |
+| 12 | Potential 52-Week Earning (%) | Percentage difference between 52-week high and current share price |
+| 13 | Highest Target (USD) | Highest published analyst target |
+| 14 | Lowest Target (USD) | Lowest published analyst target |
+| 15 | Strong Buy Count | Number of Strong Buy recommendations |
+| 16 | Buy Count | Number of Buy recommendations |
+| 17 | Hold Count | Number of Hold recommendations |
+| 18 | Sell Count | Number of Sell recommendations |
+| 19 | Strong Sell Count | Number of Strong Sell recommendations |
+| 20 | Total Analyst Count | Total analysts covering the company |
+| 21 | Buy + Strong Buy (%) | Percentage of analysts recommending Buy or Strong Buy |
+| 22 | Consensus Rating | Overall analyst consensus |
+| 23 | Current Price Date | Date of the underlying market price |
+| 24 | Analyst Target Data Date | Date of the underlying analyst target data |
+| 25 | 52-Week High Date | Date on which the 52-week high was recorded, where available |
+| 26 | Source Screener | Name of the data source or screener |
+| 27 | Source URL | Direct source link |
+| 28 | Verification Notes | Data limitations and clarifications |
+| 29 | Order Backlog Value (USD million) | Latest publicly disclosed order backlog |
+
+## 5. Financial Calculations – Mandatory Excel Formulas
+
+Use Excel formulas rather than manually entering calculated values.
+
+### A. Average Potential Earning (USD per share)
+
+**Average Potential Earning = Average Analyst Target Price − Current Share Price**
+
+Example:
+
+- Current Share Price = $100
+- Average Analyst Target Price = $125
+- Average Potential Earning = $25 per share
+
+### B. Average Potential Earning (%)
+
+**Average Potential Earning (%) = ((Average Analyst Target Price − Current Share Price) / Current Share Price) × 100**
+
+Example:
+
+- Current Share Price = $100
+- Average Analyst Target Price = $125
+- Average Potential Earning = 25%
+
+### C. Potential 52-Week Earning (USD per share)
+
+**Potential 52-Week Earning = 52-Week High − Current Share Price**
+
+Example:
+
+- Current Share Price = $100
+- 52-Week High = $140
+- Potential 52-Week Earning = $40 per share
+
+### D. Potential 52-Week Earning (%)
+
+**Potential 52-Week Earning (%) = ((52-Week High − Current Share Price) / Current Share Price) × 100**
+
+Example:
+
+- Current Share Price = $100
+- 52-Week High = $140
+- Potential 52-Week Earning = 40%
+
+### E. Buy + Strong Buy Percentage
+
+**Buy + Strong Buy (%) = ((Strong Buy Count + Buy Count) / Total Analyst Count) × 100**
+
+### Formula requirements
+
+- Use Excel formulas for all calculated columns.
+- Ensure formulas handle blank or zero values without producing Excel errors.
+- Do not calculate potential earnings if the underlying price, analyst target, or 52-week high is missing.
+- Keep missing values blank or clearly mark them as unavailable.
+- Do not substitute zero for missing financial data.
+- Retain negative potential earnings and clearly identify them.
+- Use consistent USD currency throughout the workbook.
+- Ensure formula references remain correct when rows are sorted or filtered.
+
+Do not confuse potential earning per share with total investment profit. It does not account for the number of shares purchased, commissions, taxes, dividends, or other costs.
+
+## 6. Current Share Price and 52-Week High Research
+
+For every company, independently research and verify:
+
+1. Latest available current share price.
+2. Date of the current share price.
+3. Latest available 52-week high.
+4. Date of the 52-week high, where verifiable.
+5. Source URL supporting the information.
+
+### Current share price requirements
+
+- Use the latest available NYSE/Nasdaq trading-session closing price as of the research execution date.
+- If markets are closed, use the latest completed trading session.
+- Do not describe delayed or historical prices as live prices.
+- Record the exact price date.
+- Prefer official exchange data or reliable financial platforms.
+- Ensure stock splits and other corporate actions are appropriately reflected in the price data.
+
+### 52-week high requirements
+
+- Use the officially reported or reliably sourced 52-week high as of the research execution date.
+- Ensure the 52-week high corresponds to the relevant rolling 52-week period, not an all-time high.
+- Record the date on which the high was reached, where available.
+- Do not confuse the 52-week high with the current share price or an analyst target.
+- Do not estimate missing 52-week high values.
+- If the 52-week high or its date cannot be verified, leave the relevant field blank and explain the limitation in Verification Notes.
+- Ensure the 52-week high and current share price are adjusted consistently for stock splits.
+
+## 7. Analyst Target Price Research
+
+For every qualifying company, research:
+
+- Average 12-month analyst target price.
+- Highest published analyst target.
+- Lowest published analyst target.
+- Total analyst coverage.
+- Strong Buy count.
+- Buy count.
+- Hold count.
+- Sell count.
+- Strong Sell count.
+- Overall consensus rating.
+- Date of the underlying analyst data.
+
+Requirements:
+
+- Prioritise analyst target information published or updated during the latest available calendar month.
+- Verify that the target price represents analyst consensus, not an individual analyst's estimate.
+- Use USD for all target prices.
+- If a source provides only average analyst target and not highest/lowest targets, leave those fields blank rather than estimating them.
+- If analyst recommendation counts or total analyst coverage cannot be verified, do not include the company as a verified qualifying stock.
+- Clearly distinguish unavailable data from zero values.
+- If the latest available analyst data is older than the research month, disclose its actual date and identify it as older data.
+- Do not misrepresent an older consensus snapshot as a current-month analyst update.
+
+## 8. Order Backlog Research
+
+For every company, research its latest publicly disclosed order backlog, where applicable.
+
+Prioritise:
+
+1. Latest quarterly earnings releases.
+2. SEC filings (10-Q and 10-K).
+3. Investor presentations.
+4. Official company announcements.
+5. Company investor relations websites.
+6. Reliable financial news sources.
+
+Requirements:
+
+- Report the latest available order backlog in USD million.
+- Prefer consolidated backlog figures.
+- Record the reporting date in Verification Notes.
+- Use the latest disclosed figure available as of the research execution date.
+- Distinguish backlog from bookings, remaining performance obligations (RPO), deferred revenue, annual revenue, and sales.
+- Do not estimate undisclosed backlog values.
+- For companies where backlog is not applicable or not disclosed, write "Not applicable" or "Not disclosed".
+- Explain the definition used for each company where it differs materially.
+
+For technology and subscription businesses, report RPO only when clearly labelled as RPO. Never present RPO as a traditional manufacturing or construction order backlog.
+
+For defense, aerospace, construction, engineering, industrial, and other contract-driven companies, prioritise official awarded contract backlog figures.
+
+## 9. Data Sources and Verification
+
+Use reliable, publicly accessible US financial sources.
+
+### Market prices and analyst recommendations
+
+- Yahoo Finance
+- Nasdaq
+- MarketWatch
+- TipRanks
+- MarketBeat
+- Investing.com
+- TradingView
+- StockAnalysis
+- FactSet or LSEG, if accessible
+- Other credible financial research platforms
+
+### Official company and regulatory information
+
+- SEC EDGAR
+- Company investor relations websites
+- NYSE
+- Nasdaq
+- Official earnings releases
+- Official quarterly and annual reports
+
+For every company:
+
+- Include a direct source URL.
+- Record the data date.
+- Verify analyst recommendation counts.
+- Verify the average analyst target.
+- Verify the current share price.
+- Verify the 52-week high.
+- Verify market capitalization.
+- Verify order backlog information where applicable.
+
+Use the latest available trading-session closing price when markets are closed.
+
+Do not describe delayed or historical prices as live prices.
+
+If a source provides only average analyst target and not highest/lowest targets, leave those fields blank rather than estimating them.
+
+If analyst recommendation counts or total analyst coverage cannot be verified, do not include the company as a verified qualifying stock.
+
+Use one consistent analyst recommendation source wherever possible. If combining sources is necessary, disclose the source differences and do not combine incompatible analyst coverage counts.
+
+## 10. Latest-Month Analyst Research History
+
+**Mandatory research window: The latest available calendar month, calculated dynamically from the actual research execution date.**
+
+Calculate the start date and end date automatically.
+
+For an incomplete current month, use the first day of the month through the actual research execution date.
+
+This date restriction applies specifically to analyst target-price research, analyst recommendations, upgrades, downgrades, initiations, reaffirmations, and other analyst actions.
+
+Requirements:
+
+1. Include analyst target prices published, initiated, revised, or reaffirmed during the research month.
+2. Include analyst recommendation changes within the research period.
+3. Record the actual analyst research publication date whenever available.
+4. Record the brokerage or research institution.
+5. Record analyst name whenever available.
+6. Do not include analyst actions published before the research period as qualifying current-period actions.
+7. Do not treat a current analyst consensus snapshot as proof that all underlying analyst targets were published during the research month.
+8. If the exact publication date of individual analyst estimates cannot be verified, clearly label the consensus snapshot date and disclose the limitation.
+9. Do not fabricate publication dates.
+10. Use the latest completed trading-session closing price available on or before the research execution date.
+11. Record the actual market closing date.
+12. Record the research execution date and dynamically calculated research period start and end dates in the Read Me worksheet.
+
+### A. Latest Analyst Consensus Snapshot
+
+Capture:
+
+- Current average analyst target.
+- Highest analyst target.
+- Lowest analyst target.
+- Strong Buy count.
+- Buy count.
+- Hold count.
+- Sell count.
+- Strong Sell count.
+- Total analyst count.
+- Overall consensus rating.
+- Consensus snapshot date.
+
+This dataset is used for the stock-selection filter and average potential earning calculations.
+
+### B. Analyst Research Published During the Latest Available Month
+
+Track:
+
+- Company name.
+- Ticker symbol.
+- Brokerage or research institution.
+- Analyst name, if available.
+- Actual publication date.
+- Previous target price.
+- Revised target price.
+- Target price change percentage.
+- Previous recommendation.
+- Revised recommendation.
+- Action type: Initiation, Upgrade, Downgrade, Reaffirmation, Target Increase, Target Decrease or Other.
+- Source URL.
+
+Do not confuse the two datasets.
+
+Add a separate worksheet named **Analyst Research History** to capture individual analyst actions published during the latest available calendar month.
+
+Include all verified analyst actions for companies in the three stock categories, even when the action does not change the overall consensus.
+
+Where available, add a summary of the number of:
+
+- Analyst upgrades.
+- Analyst downgrades.
+- Price target increases.
+- Price target decreases.
+- New Buy/Strong Buy initiations.
+
+For companies without verifiable analyst actions during the research period, clearly state:
+
+"No verified analyst action found within the research period."
+
+## 11. Read Me Worksheet
+
+Create a detailed Read Me sheet explaining:
+
+- Purpose of the workbook.
+- Stock selection methodology.
+- 50% Buy + Strong Buy screening criterion.
+- US market-cap classification methodology.
+- Dynamic latest-month research period.
+- Research month and year.
+- Research period start date.
+- Research period end date.
+- Research execution date.
+- Latest share-price date.
+- Latest analyst consensus snapshot date.
+- Financial calculation formulas.
+- Meaning of Average Potential Earning (USD and %).
+- Meaning of Potential 52-Week Earning (USD and %).
+- Difference between analyst target potential and 52-week high potential.
+- Order backlog definition and limitations.
+- Difference between order backlog and RPO.
+- Difference between consensus snapshots and dated analyst actions.
+- Sources used.
+- Data limitations.
+- Important investment-risk disclaimer.
+
+Clearly disclose any provisional classifications or unavailable data.
+
+## 12. Excel Formatting and Usability
+
+Create a premium, professional financial research workbook.
+
+Formatting requirements:
+
+- Dark navy blue header background with white bold text.
+- Freeze the top header row.
+- Enable filters on all stock tables.
+- Auto-adjust column widths.
+- Format share prices and analyst targets in USD.
+- Format market capitalization in USD billions.
+- Format order backlog in USD millions.
+- Format percentages with two decimal places.
+- Use conditional formatting:
+  - Positive Average Potential Earning: Green.
+  - Negative Average Potential Earning: Red.
+  - Positive Potential 52-Week Earning: Green.
+  - Negative Potential 52-Week Earning: Red.
+  - Buy + Strong Buy percentage of 50% or higher: Green.
+  - High average analyst target upside: Visually distinguishable.
+  - Analyst target increases: Green.
+  - Analyst target decreases: Red.
+  - Upgrades: Green.
+  - Downgrades: Red.
+- Apply alternating row shading.
+- Use formulas for all calculated columns.
+- Ensure all worksheets are easy to navigate.
+- Add clickable source hyperlinks.
+- Do not merge cells inside data tables.
+- Make the workbook compatible with Microsoft Excel and Google Sheets.
+
+## 13. Quality Assurance
+
+Before delivering the workbook:
+
+1. Verify that every company meets the 50% Buy + Strong Buy criterion.
+2. Check for duplicate ticker symbols.
+3. Verify that companies are placed in the correct market-cap category.
+4. Verify market capitalization and classification dates.
+5. Check all financial formulas.
+6. Verify analyst target publication dates fall within the latest-month research period.
+7. Ensure consensus snapshots and dated analyst actions are clearly distinguished.
+8. Verify current share prices and their dates.
+9. Verify 52-week highs and dates wherever available.
+10. Ensure missing data is clearly identified.
+11. Confirm order backlog values are supported by published sources.
+12. Confirm source URLs are clickable and relevant.
+13. Confirm that the workbook contains no fabricated data.
+14. Ensure the workbook opens without formula or formatting errors.
+15. Verify that the Analyst Research History worksheet contains only actions supported by dated sources.
+16. Verify that all research-period dates are calculated correctly.
+17. Check that the latest trading-session close is used rather than an unverified live quote.
+
+## 14. Deliverables
+
+Generate and provide:
+
+**Primary deliverable:**
+
+`US_Stocks_Research_300.xlsx`
+
+The workbook must contain five worksheets:
+
+1. Large Cap
+2. Mid Cap
+3. Small Cap
+4. Analyst Research History
+5. Read Me
+
+Do not provide a sample or partial template. Generate the completed workbook using the latest verifiable information available at the time of research.
+
+Also provide a short summary stating:
+
+- Number of verified Large Cap companies.
+- Number of verified Mid Cap companies.
+- Number of verified Small Cap companies.
+- Total number of qualifying companies.
+- Research month and year.
+- Actual research period start and end dates.
+- Research execution date.
+- Latest share-price date.
+- Number of verified analyst upgrades and downgrades.
+- Number of target price increases and decreases.
+- Important data limitations.
+
+**Important:** Accuracy, source traceability, and publication-date verification are more important than reaching 300 companies. Never fabricate missing financial data to fill the workbook. Clearly distinguish verified data, unavailable data, and provisional information.
