@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Stock Research Excel Visualizer — Large, Mid &amp; Small Cap</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+    (function () {
+      try {
+        const saved = localStorage.getItem('equity_visualizer_theme');
+        if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -15,6 +28,11 @@
     body {
       background-color: #f8fafc;
       color: #0f172a;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    html.dark body {
+      background-color: #0b1120;
+      color: #f1f5f9;
     }
     .table-scroll::-webkit-scrollbar {
       height: 8px;
@@ -24,16 +42,29 @@
       background: #f1f5f9;
       border-radius: 9999px;
     }
+    html.dark .table-scroll::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
     .table-scroll::-webkit-scrollbar-thumb {
       background: #cbd5e1;
       border-radius: 9999px;
     }
+    html.dark .table-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
     .table-scroll::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
+    }
+    html.dark .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
     }
     .dropzone-active {
       border-color: #4f46e5 !important;
       background-color: #eef2ff !important;
+    }
+    html.dark .dropzone-active {
+      border-color: #818cf8 !important;
+      background-color: rgba(49, 46, 129, 0.35) !important;
     }
     .sort-btn {
       display: inline-flex;
@@ -44,6 +75,9 @@
     }
     .sort-btn:hover {
       color: #4f46e5;
+    }
+    html.dark .sort-btn:hover {
+      color: #818cf8;
     }
     #svgTooltip {
       position: fixed;
@@ -69,7 +103,7 @@
       gtag('config', 'G-PGR4Y0TVNP');
     </script>
 </head>
-<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900 dark:selection:bg-indigo-900 dark:selection:text-indigo-100">
 
   <!-- Floating Tooltip for Inline Row Charts -->
   <div id="svgTooltip" class="rounded-lg bg-slate-900/95 px-3 py-2 text-xs text-white shadow-xl backdrop-blur-sm max-w-xs border border-slate-700/60"></div>
@@ -78,36 +112,46 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md transition-colors dark:border-slate-800 dark:bg-slate-900/90">
     <div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
       <div class="flex items-center gap-3 min-w-0">
         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
           <i data-lucide="bar-chart-3" class="h-5 w-5"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+          <h1 class="truncate text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg">
             Equity Research Excel Visualizer
           </h1>
-          <p id="workbookSubtitle" class="truncate text-xs text-slate-500">
+          <p id="workbookSubtitle" class="truncate text-xs text-slate-500 dark:text-slate-400">
             Large Cap, Mid Cap &amp; Small Cap Stock Screener with Per-Row Charts
           </p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button id="themeToggleBtn" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Toggle light / dark mode" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+          <span class="inline-flex items-center gap-1.5 dark:hidden">
+            <i data-lucide="moon" class="h-3.5 w-3.5 text-indigo-600"></i>
+            <span class="hidden sm:inline">Dark</span>
+          </span>
+          <span class="hidden items-center gap-1.5 dark:inline-flex">
+            <i data-lucide="sun" class="h-3.5 w-3.5 text-amber-400"></i>
+            <span class="hidden sm:inline">Light</span>
+          </span>
+        </button>
         <label for="excelFileInput" class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 active:scale-[0.98]">
           <i data-lucide="upload" class="h-3.5 w-3.5"></i>
           <span>Upload Excel</span>
         </label>
-        <button id="loadSampleBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">
-          <i data-lucide="database" class="h-3.5 w-3.5 text-indigo-500"></i>
+        <button id="loadSampleBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+          <i data-lucide="database" class="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400"></i>
           <span class="hidden sm:inline">Load Sample</span>
         </button>
-        <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">
-          <i data-lucide="download" class="h-3.5 w-3.5 text-emerald-600"></i>
+        <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+          <i data-lucide="download" class="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"></i>
           <span class="hidden sm:inline">Export CSV</span>
         </button>
-        <button id="clearDataBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-sm transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">
+        <button id="clearDataBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-sm transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 dark:hover:text-rose-300">
           <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
           <span class="hidden md:inline">Clear</span>
         </button>
@@ -118,78 +162,78 @@
   <main class="mx-auto max-w-[1600px] space-y-5 px-4 py-5 sm:px-6">
 
     <!-- Excel File Upload Dropzone -->
-    <section id="uploadSection" class="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-4 transition-all sm:p-5">
+    <section id="uploadSection" class="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-4 transition-all dark:border-slate-700 dark:bg-slate-900 sm:p-5">
       <div class="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
         <div class="flex items-start gap-3.5">
-          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400">
             <i data-lucide="file-spreadsheet" class="h-6 w-6"></i>
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-sm font-semibold text-slate-900">Upload Your Stock Research Excel File (.xlsx / .xls / .csv)</h2>
-              <span id="activeFileBadge" class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-medium text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
+              <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Upload Your Stock Research Excel File (.xlsx / .xls / .csv)</h2>
+              <span id="activeFileBadge" class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-medium text-indigo-700 ring-1 ring-inset ring-indigo-600/20 dark:bg-indigo-950/70 dark:text-indigo-300 dark:ring-indigo-500/30">
                 Sample loaded
               </span>
             </div>
-            <p class="mt-0.5 text-xs text-slate-500">
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               Drag &amp; drop any US or Indian stock workbook here or pick a file to render <strong>Large Cap</strong>, <strong>Mid Cap</strong>, <strong>Small Cap</strong>, <strong>Analyst Research History</strong>, and <strong>Read Me</strong> sheets with per-row charts.
             </p>
           </div>
         </div>
         <div class="flex w-full shrink-0 items-center gap-2 md:w-auto">
-          <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="block w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 md:w-auto" />
+          <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="block w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:text-slate-300 dark:file:bg-indigo-950/80 dark:file:text-indigo-300 dark:hover:file:bg-indigo-900/80 md:w-auto" />
         </div>
       </div>
     </section>
 
     <!-- KPI Summary Cards -->
     <section id="kpiSection" class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+      <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-colors dark:border-slate-800 dark:bg-slate-900">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">Stocks Displayed</span>
-          <span class="rounded-lg bg-indigo-50 p-1.5 text-indigo-600"><i data-lucide="layers" class="h-4 w-4"></i></span>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Stocks Displayed</span>
+          <span class="rounded-lg bg-indigo-50 p-1.5 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400"><i data-lucide="layers" class="h-4 w-4"></i></span>
         </div>
-        <div id="kpiTotalStocks" class="mt-2 text-2xl font-bold tracking-tight text-slate-900">0</div>
-        <div id="kpiCapBreakdown" class="mt-1 text-xs text-slate-500">Upload a workbook to view breakdown</div>
+        <div id="kpiTotalStocks" class="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">0</div>
+        <div id="kpiCapBreakdown" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Upload a workbook to view breakdown</div>
       </div>
 
-      <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+      <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-colors dark:border-slate-800 dark:bg-slate-900">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">Avg Target Upside</span>
-          <span class="rounded-lg bg-emerald-50 p-1.5 text-emerald-600"><i data-lucide="trending-up" class="h-4 w-4"></i></span>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Avg Target Upside</span>
+          <span class="rounded-lg bg-emerald-50 p-1.5 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-400"><i data-lucide="trending-up" class="h-4 w-4"></i></span>
         </div>
-        <div id="kpiAvgUpside" class="mt-2 text-2xl font-bold tracking-tight text-emerald-600">—</div>
-        <div id="kpiAvg52W" class="mt-1 text-xs text-slate-500">Avg 52W High Room: —</div>
+        <div id="kpiAvgUpside" class="mt-2 text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">—</div>
+        <div id="kpiAvg52W" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Avg 52W High Room: —</div>
       </div>
 
-      <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+      <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-colors dark:border-slate-800 dark:bg-slate-900">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">Avg Buy + Strong Buy</span>
-          <span class="rounded-lg bg-violet-50 p-1.5 text-violet-600"><i data-lucide="award" class="h-4 w-4"></i></span>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Avg Buy + Strong Buy</span>
+          <span class="rounded-lg bg-violet-50 p-1.5 text-violet-600 dark:bg-violet-950/70 dark:text-violet-400"><i data-lucide="award" class="h-4 w-4"></i></span>
         </div>
-        <div id="kpiAvgConsensus" class="mt-2 text-2xl font-bold tracking-tight text-slate-900">—</div>
-        <div id="kpiStrongBuyCount" class="mt-1 text-xs text-slate-500">Strong Buy Rated: —</div>
+        <div id="kpiAvgConsensus" class="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">—</div>
+        <div id="kpiStrongBuyCount" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Strong Buy Rated: —</div>
       </div>
 
-      <div id="kpiTopCard" class="cursor-pointer rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-indigo-300 hover:shadow">
+      <div id="kpiTopCard" class="cursor-pointer rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-indigo-300 hover:shadow dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/60">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">Highest Upside Stock</span>
-          <span class="rounded-lg bg-amber-50 p-1.5 text-amber-600"><i data-lucide="sparkles" class="h-4 w-4"></i></span>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Highest Upside Stock</span>
+          <span class="rounded-lg bg-amber-50 p-1.5 text-amber-600 dark:bg-amber-950/70 dark:text-amber-400"><i data-lucide="sparkles" class="h-4 w-4"></i></span>
         </div>
-        <div id="kpiTopStock" class="mt-2 truncate text-xl font-bold tracking-tight text-slate-900">—</div>
-        <div id="kpiTopStockSub" class="mt-1 truncate text-xs text-emerald-600 font-medium">Click to inspect charts</div>
+        <div id="kpiTopStock" class="mt-2 truncate text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">—</div>
+        <div id="kpiTopStockSub" class="mt-1 truncate text-xs text-emerald-600 dark:text-emerald-400 font-medium">Click to inspect charts</div>
       </div>
     </section>
 
     <!-- Portfolio Overview Charts (Collapsible) -->
-    <section id="overviewChartsSection" class="rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-      <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3 sm:px-5">
+    <section id="overviewChartsSection" class="rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-colors dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800 sm:px-5">
         <div class="flex items-center gap-2">
-          <i data-lucide="pie-chart" class="h-4 w-4 text-indigo-600"></i>
-          <h2 class="text-sm font-semibold text-slate-900">Portfolio Visual Overview</h2>
-          <span id="overviewScopeLabel" class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">Filtered View</span>
+          <i data-lucide="pie-chart" class="h-4 w-4 text-indigo-600 dark:text-indigo-400"></i>
+          <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Portfolio Visual Overview</h2>
+          <span id="overviewScopeLabel" class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">Filtered View</span>
         </div>
-        <button id="toggleOverviewBtn" type="button" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-100">
+        <button id="toggleOverviewBtn" type="button" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
           <span id="toggleOverviewText">Hide Charts</span>
           <i data-lucide="chevron-up" id="toggleOverviewIcon" class="h-4 w-4"></i>
         </button>
@@ -197,7 +241,7 @@
       <div id="overviewChartsBody" class="grid grid-cols-1 gap-5 p-4 sm:p-5 lg:grid-cols-12">
         <div class="lg:col-span-7">
           <div class="mb-2 flex items-center justify-between">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Top 12 Stocks by Analyst Target Upside (%) vs 52W High Potential (%)</h3>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Top 12 Stocks by Analyst Target Upside (%) vs 52W High Potential (%)</h3>
           </div>
           <div class="relative h-64 w-full">
             <canvas id="topUpsideChart"></canvas>
@@ -205,7 +249,7 @@
         </div>
         <div class="lg:col-span-5">
           <div class="mb-2 flex items-center justify-between">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Market Cap &amp; Consensus Rating Breakdown</h3>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Market Cap &amp; Consensus Rating Breakdown</h3>
           </div>
           <div class="relative h-64 w-full">
             <canvas id="capConsensusChart"></canvas>
@@ -215,31 +259,31 @@
     </section>
 
     <!-- Category Tabs & Filter Controls -->
-    <section class="rounded-2xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+    <section class="rounded-2xl border border-slate-200/80 bg-white shadow-sm overflow-hidden transition-colors dark:border-slate-800 dark:bg-slate-900">
       <!-- Tabs Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 pt-3 sm:px-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 pt-3 dark:border-slate-800 dark:bg-slate-950/50 sm:px-5">
         <div id="categoryTabs" class="flex flex-wrap items-center gap-1" role="tablist"></div>
         <div id="columnModeWrapper" class="pb-2.5 flex items-center gap-1.5">
-          <span class="text-[11px] font-medium text-slate-500 mr-1">Columns:</span>
-          <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-xs">
+          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1">Columns:</span>
+          <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-xs dark:border-slate-700 dark:bg-slate-800">
             <button id="viewCompactBtn" type="button" class="rounded-md px-2.5 py-1 font-medium transition bg-indigo-600 text-white">Visual</button>
-            <button id="viewAllColsBtn" type="button" class="rounded-md px-2.5 py-1 font-medium transition text-slate-600 hover:text-slate-900">All Columns</button>
+            <button id="viewAllColsBtn" type="button" class="rounded-md px-2.5 py-1 font-medium transition text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100">All Columns</button>
           </div>
         </div>
       </div>
 
       <!-- Filter Bar -->
-      <div id="filterToolbar" class="flex flex-wrap items-center gap-2.5 border-b border-slate-200/80 bg-white px-4 py-3 sm:px-5">
+      <div id="filterToolbar" class="flex flex-wrap items-center gap-2.5 border-b border-slate-200/80 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:px-5">
         <div class="relative flex-1 min-w-[200px]">
           <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
-          <input id="searchInput" type="text" placeholder="Search company, ticker, exchange, screener, notes..." class="w-full rounded-lg border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+          <input id="searchInput" type="text" placeholder="Search company, ticker, exchange, screener, notes..." class="w-full rounded-lg border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:bg-slate-800" />
         </div>
 
-        <select id="ratingFilter" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+        <select id="ratingFilter" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
           <option value="ALL">All Ratings</option>
         </select>
 
-        <select id="consensusFilter" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+        <select id="consensusFilter" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
           <option value="0">Buy+SB: Any</option>
           <option value="0.7">Buy+SB ≥ 70%</option>
           <option value="0.8">Buy+SB ≥ 80%</option>
@@ -247,34 +291,34 @@
           <option value="1">Buy+SB = 100%</option>
         </select>
 
-        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 select-none">
-          <input id="orderBookOnlyToggle" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 select-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+          <input id="orderBookOnlyToggle" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-700" />
           <span>Backlog / Order Book Only</span>
         </label>
 
-        <select id="pageSizeSelect" class="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none">
+        <select id="pageSizeSelect" class="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
           <option value="ALL" selected>Show All</option>
           <option value="25">25 / page</option>
           <option value="50">50 / page</option>
           <option value="100">100 / page</option>
         </select>
 
-        <button id="resetFiltersBtn" type="button" class="rounded-lg px-2.5 py-2 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800">
+        <button id="resetFiltersBtn" type="button" class="rounded-lg px-2.5 py-2 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100">
           Reset
         </button>
       </div>
 
       <!-- Inline Row Chart Legend Bar -->
-      <div id="chartLegendBar" class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/50 px-4 py-2 text-[11px] text-slate-500 sm:px-5">
+      <div id="chartLegendBar" class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/50 px-4 py-2 text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400 sm:px-5">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span class="font-semibold text-slate-600">Row Price Chart:</span>
-          <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-indigo-600"></span> Current</span>
+          <span class="font-semibold text-slate-600 dark:text-slate-300">Row Price Chart:</span>
+          <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-indigo-600 dark:bg-indigo-400"></span> Current</span>
           <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rotate-45 bg-emerald-500 inline-block"></span> Avg Target</span>
           <span class="inline-flex items-center gap-1"><span class="h-2.5 w-0.5 bg-amber-500 inline-block"></span> 52W High</span>
-          <span class="inline-flex items-center gap-1"><span class="h-2 w-4 rounded bg-slate-300 inline-block"></span> Low–High Target</span>
+          <span class="inline-flex items-center gap-1"><span class="h-2 w-4 rounded bg-slate-300 dark:bg-slate-600 inline-block"></span> Low–High Target</span>
         </div>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span class="font-semibold text-slate-600">Analyst Bar:</span>
+          <span class="font-semibold text-slate-600 dark:text-slate-300">Analyst Bar:</span>
           <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-sm bg-emerald-600"></span> Strong Buy</span>
           <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-sm bg-emerald-400"></span> Buy</span>
           <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-sm bg-amber-400"></span> Hold</span>
@@ -285,24 +329,24 @@
 
       <!-- Stocks Table Container -->
       <div id="tableContainer" class="table-scroll overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
-          <thead id="tableHead" class="bg-slate-50/90 text-[11px] font-semibold uppercase tracking-wider text-slate-500"></thead>
-          <tbody id="tableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+        <table class="min-w-full divide-y divide-slate-200 text-left text-xs dark:divide-slate-800">
+          <thead id="tableHead" class="bg-slate-50/90 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:bg-slate-950/70 dark:text-slate-400"></thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100 bg-white dark:divide-slate-800/80 dark:bg-slate-900"></tbody>
         </table>
       </div>
 
       <!-- Empty State -->
       <div id="emptyState" class="hidden flex-col items-center justify-center px-6 py-16 text-center">
-        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
           <i data-lucide="file-spreadsheet" class="h-7 w-7"></i>
         </div>
-        <h3 id="emptyStateTitle" class="mt-4 text-sm font-semibold text-slate-900">No stocks to display</h3>
-        <p id="emptyStateDesc" class="mt-1 max-w-md text-xs text-slate-500">
+        <h3 id="emptyStateTitle" class="mt-4 text-sm font-semibold text-slate-900 dark:text-slate-100">No stocks to display</h3>
+        <p id="emptyStateDesc" class="mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
           Upload an Excel workbook (.xlsx) using the file input above or load the attached sample workbook.
         </p>
         <div class="mt-4 flex items-center gap-2">
           <label for="excelFileInput" class="cursor-pointer rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Upload Excel File</label>
-          <button id="emptyLoadSampleBtn" type="button" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">Load Sample Workbook</button>
+          <button id="emptyLoadSampleBtn" type="button" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">Load Sample Workbook</button>
         </div>
       </div>
 
@@ -313,7 +357,7 @@
       <div id="readMeContainer" class="hidden p-5 sm:p-6 space-y-4"></div>
 
       <!-- Pagination Footer -->
-      <div id="paginationFooter" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/60 px-4 py-3 text-xs text-slate-600 sm:px-5">
+      <div id="paginationFooter" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/60 px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-400 sm:px-5">
         <div id="rowCountSummary">Showing 0 stocks</div>
         <div id="paginationControls" class="flex items-center gap-1.5"></div>
       </div>
@@ -321,19 +365,19 @@
   </main>
 
   <!-- Stock Row Deep-Dive Modal (with Interactive Chart.js Charts) -->
-  <div id="stockModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-3 backdrop-blur-xs sm:p-6" role="dialog" aria-modal="true">
-    <div class="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200">
-      <div class="flex items-start justify-between gap-4 border-b border-slate-200 bg-slate-50/80 px-5 py-4">
+  <div id="stockModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-3 backdrop-blur-xs dark:bg-slate-950/75 sm:p-6" role="dialog" aria-modal="true">
+    <div class="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-200 bg-slate-50/80 px-5 py-4 dark:border-slate-800 dark:bg-slate-950/60">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <h2 id="modalStockName" class="truncate text-lg font-bold text-slate-900">Stock Name</h2>
-            <span id="modalSymbolBadge" class="rounded-md bg-slate-900 px-2 py-0.5 font-mono text-xs font-semibold text-white">SYMBOL</span>
+            <h2 id="modalStockName" class="truncate text-lg font-bold text-slate-900 dark:text-slate-100">Stock Name</h2>
+            <span id="modalSymbolBadge" class="rounded-md bg-slate-900 px-2 py-0.5 font-mono text-xs font-semibold text-white dark:bg-indigo-600">SYMBOL</span>
             <span id="modalCapBadge" class="rounded-full px-2.5 py-0.5 text-xs font-medium">Cap</span>
             <span id="modalRatingBadge" class="rounded-full px-2.5 py-0.5 text-xs font-semibold">Rating</span>
           </div>
-          <div id="modalSubtitle" class="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-500"></div>
+          <div id="modalSubtitle" class="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400"></div>
         </div>
-        <button id="closeModalBtn" type="button" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700" aria-label="Close modal">
+        <button id="closeModalBtn" type="button" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200" aria-label="Close modal">
           <i data-lucide="x" class="h-5 w-5"></i>
         </button>
       </div>
@@ -342,27 +386,27 @@
         <div id="modalKpiGrid" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
 
         <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
-          <div class="rounded-xl border border-slate-200 bg-slate-50/40 p-4 md:col-span-7">
-            <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Price vs. Analyst Targets &amp; 52-Week High</h3>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/40 p-4 dark:border-slate-800 dark:bg-slate-800/40 md:col-span-7">
+            <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Price vs. Analyst Targets &amp; 52-Week High</h3>
             <div class="relative h-56 w-full">
               <canvas id="modalPriceChart"></canvas>
             </div>
           </div>
-          <div class="rounded-xl border border-slate-200 bg-slate-50/40 p-4 md:col-span-5">
-            <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Analyst Consensus Breakdown</h3>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/40 p-4 dark:border-slate-800 dark:bg-slate-800/40 md:col-span-5">
+            <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Analyst Consensus Breakdown</h3>
             <div class="relative h-56 w-full">
               <canvas id="modalAnalystChart"></canvas>
             </div>
           </div>
         </div>
 
-        <div id="modalNotesBox" class="rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-indigo-800">Verification Notes</h3>
-          <p id="modalNotesText" class="mt-1.5 text-xs leading-relaxed text-slate-700"></p>
+        <div id="modalNotesBox" class="rounded-xl border border-indigo-100 bg-indigo-50/40 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/40">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-indigo-800 dark:text-indigo-300">Verification Notes</h3>
+          <p id="modalNotesText" class="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300"></p>
         </div>
 
         <div>
-          <h3 class="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500">All Excel Columns for This Stock</h3>
+          <h3 class="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">All Excel Columns for This Stock</h3>
           <div id="modalAllFields" class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"></div>
         </div>
       </div>
@@ -391,8 +435,40 @@
       sortDir: "desc",
       pageSize: "ALL",
       currentPage: 1,
-      overviewCollapsed: false
+      overviewCollapsed: false,
+      theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
+      activeModalStock: null
     };
+
+    function getChartTheme() {
+      const isDark = state.theme === "dark";
+      return {
+        textColor: isDark ? "#cbd5e1" : "#64748b",
+        gridColor: isDark ? "#1e293b" : "#f1f5f9",
+        modalGridColor: isDark ? "#334155" : "#e2e8f0",
+        doughnutBorder: isDark ? "#0f172a" : "#ffffff"
+      };
+    }
+
+    function applyTheme(theme, persist = true) {
+      const isDark = theme === "dark";
+      state.theme = isDark ? "dark" : "light";
+      document.documentElement.classList.toggle("dark", isDark);
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) {
+        btn.setAttribute("aria-pressed", String(isDark));
+        btn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+      }
+      if (persist) {
+        try {
+          localStorage.setItem("equity_visualizer_theme", state.theme);
+        } catch (e) {}
+      }
+      renderAll();
+      if (state.activeModalStock && !document.getElementById("stockModal").classList.contains("hidden")) {
+        openStockModal(state.activeModalStock);
+      }
+    }
 
     let topUpsideChartInst = null;
     let capConsensusChartInst = null;
@@ -700,8 +776,8 @@
         ? `Sample: ${fileName} (${total} stocks)`
         : `Uploaded: ${fileName} (${total} stocks)`;
       badge.className = isSample
-        ? "inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-medium text-indigo-700 ring-1 ring-inset ring-indigo-600/20"
-        : "inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20";
+        ? "inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-medium text-indigo-700 ring-1 ring-inset ring-indigo-600/20 dark:bg-indigo-950/70 dark:text-indigo-300 dark:ring-indigo-500/30"
+        : "inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-500/30";
 
       const extraInfo = state.analystHistory ? ` + ${state.analystHistory.rows.length} analyst actions` : "";
       document.getElementById("workbookSubtitle").textContent =
@@ -844,11 +920,17 @@
       const isUpside = (s.avgUpsidePct ?? 0) >= 0;
       const targetColor = isUpside ? "#10b981" : "#f43f5e";
 
+      const isDark = state.theme === "dark";
+      const trackStroke = isDark ? "#334155" : "#e2e8f0";
+      const rangeFill = isDark ? "#475569" : "#cbd5e1";
+      const markerStroke = isDark ? "#0f172a" : "#ffffff";
+      const curFill = isDark ? "#818cf8" : "#4f46e5";
+
       let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="overflow-visible block">`;
-      svg += `<line x1="${padX}" y1="18" x2="${W - padX}" y2="18" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>`;
+      svg += `<line x1="${padX}" y1="18" x2="${W - padX}" y2="18" stroke="${trackStroke}" stroke-width="4" stroke-linecap="round"/>`;
 
       if (lowTX !== null && highTX !== null && highTX > lowTX) {
-        svg += `<rect x="${lowTX.toFixed(1)}" y="13" width="${(highTX - lowTX).toFixed(1)}" height="10" rx="4" fill="#cbd5e1" fill-opacity="0.7"/>`;
+        svg += `<rect x="${lowTX.toFixed(1)}" y="13" width="${(highTX - lowTX).toFixed(1)}" height="10" rx="4" fill="${rangeFill}" fill-opacity="0.7"/>`;
       }
       if (curX !== null && tgtX !== null) {
         const x1 = Math.min(curX, tgtX);
@@ -860,10 +942,10 @@
       }
       if (tgtX !== null) {
         const tx = tgtX.toFixed(1);
-        svg += `<polygon points="${tx},11 ${(tgtX + 5).toFixed(1)},18 ${tx},25 ${(tgtX - 5).toFixed(1)},18" fill="${targetColor}" stroke="#ffffff" stroke-width="1.2"/>`;
+        svg += `<polygon points="${tx},11 ${(tgtX + 5).toFixed(1)},18 ${tx},25 ${(tgtX - 5).toFixed(1)},18" fill="${targetColor}" stroke="${markerStroke}" stroke-width="1.2"/>`;
       }
       if (curX !== null) {
-        svg += `<circle cx="${curX.toFixed(1)}" cy="18" r="4.5" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"/>`;
+        svg += `<circle cx="${curX.toFixed(1)}" cy="18" r="4.5" fill="${curFill}" stroke="${markerStroke}" stroke-width="1.5"/>`;
       }
 
       svg += `<text x="${padX}" y="34" font-size="8.5" fill="#94a3b8">${escapeHtml(fmtCurrency(minV))}</text>`;
@@ -920,10 +1002,10 @@
       return `
         <div class="svg-tip-trigger inline-flex flex-col gap-1 cursor-pointer" data-tip="${escapeHtml(tip)}">
           <div class="flex items-center justify-between text-[11px] leading-none">
-            <span class="font-semibold text-slate-800">${pctText}</span>
+            <span class="font-semibold text-slate-800 dark:text-slate-100">${pctText}</span>
             <span class="text-slate-400">${total} analysts</span>
           </div>
-          <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="rounded-full overflow-hidden bg-slate-100 block">
+          <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800 block">
             ${rects}
           </svg>
         </div>
@@ -932,38 +1014,38 @@
 
     function capBadgeHtml(cat) {
       const c = String(cat).toLowerCase();
-      if (c.includes("large")) return `<span class="inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20">Large Cap</span>`;
-      if (c.includes("mid")) return `<span class="inline-flex rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-700 ring-1 ring-inset ring-violet-600/20">Mid Cap</span>`;
-      if (c.includes("small")) return `<span class="inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20">Small Cap</span>`;
-      return `<span class="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">${escapeHtml(cat)}</span>`;
+      if (c.includes("large")) return `<span class="inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20 dark:bg-indigo-950/70 dark:text-indigo-300 dark:ring-indigo-500/30">Large Cap</span>`;
+      if (c.includes("mid")) return `<span class="inline-flex rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-700 ring-1 ring-inset ring-violet-600/20 dark:bg-violet-950/70 dark:text-violet-300 dark:ring-violet-500/30">Mid Cap</span>`;
+      if (c.includes("small")) return `<span class="inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20 dark:bg-amber-950/70 dark:text-amber-300 dark:ring-amber-500/30">Small Cap</span>`;
+      return `<span class="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">${escapeHtml(cat)}</span>`;
     }
 
     function ratingBadgeHtml(rating) {
       const r = String(rating).toLowerCase();
       if (r.includes("strong buy")) return `<span class="inline-flex rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">Strong Buy</span>`;
-      if (r.includes("buy")) return `<span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">Buy</span>`;
-      if (r.includes("hold") || r.includes("neutral")) return `<span class="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20">${escapeHtml(rating)}</span>`;
-      if (r.includes("sell")) return `<span class="inline-flex rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/20">${escapeHtml(rating)}</span>`;
-      return `<span class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">${escapeHtml(rating)}</span>`;
+      if (r.includes("buy")) return `<span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-500/30">Buy</span>`;
+      if (r.includes("hold") || r.includes("neutral")) return `<span class="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20 dark:bg-amber-950/70 dark:text-amber-300 dark:ring-amber-500/30">${escapeHtml(rating)}</span>`;
+      if (r.includes("sell")) return `<span class="inline-flex rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/20 dark:bg-rose-950/70 dark:text-rose-300 dark:ring-rose-500/30">${escapeHtml(rating)}</span>`;
+      return `<span class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">${escapeHtml(rating)}</span>`;
     }
 
     function actionTypeBadgeHtml(action) {
       const a = String(action || "").toLowerCase();
-      if (a.includes("upgrade")) return `<span class="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">${escapeHtml(action)}</span>`;
-      if (a.includes("downgrade")) return `<span class="inline-flex rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-800">${escapeHtml(action)}</span>`;
-      if (a.includes("initiation")) return `<span class="inline-flex rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-800">${escapeHtml(action)}</span>`;
-      if (a.includes("increase")) return `<span class="inline-flex rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-semibold text-teal-800">${escapeHtml(action)}</span>`;
-      if (a.includes("decrease")) return `<span class="inline-flex rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold text-orange-800">${escapeHtml(action)}</span>`;
-      return `<span class="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700">${escapeHtml(action || "—")}</span>`;
+      if (a.includes("upgrade")) return `<span class="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300">${escapeHtml(action)}</span>`;
+      if (a.includes("downgrade")) return `<span class="inline-flex rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-800 dark:bg-rose-950/80 dark:text-rose-300">${escapeHtml(action)}</span>`;
+      if (a.includes("initiation")) return `<span class="inline-flex rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300">${escapeHtml(action)}</span>`;
+      if (a.includes("increase")) return `<span class="inline-flex rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-semibold text-teal-800 dark:bg-teal-950/80 dark:text-teal-300">${escapeHtml(action)}</span>`;
+      if (a.includes("decrease")) return `<span class="inline-flex rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold text-orange-800 dark:bg-orange-950/80 dark:text-orange-300">${escapeHtml(action)}</span>`;
+      return `<span class="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">${escapeHtml(action || "—")}</span>`;
     }
 
     function upsideBadgeHtml(pct) {
       if (pct === null || !Number.isFinite(pct)) return `<span class="text-slate-400">—</span>`;
       const cls = pct >= 0.25
-        ? "bg-emerald-100 text-emerald-800 font-bold"
+        ? "bg-emerald-100 text-emerald-800 font-bold dark:bg-emerald-950/80 dark:text-emerald-300"
         : pct >= 0
-        ? "bg-emerald-50 text-emerald-700 font-semibold"
-        : "bg-rose-50 text-rose-700 font-semibold";
+        ? "bg-emerald-50 text-emerald-700 font-semibold dark:bg-emerald-950/50 dark:text-emerald-400"
+        : "bg-rose-50 text-rose-700 font-semibold dark:bg-rose-950/60 dark:text-rose-400";
       return `<span class="inline-flex rounded-md px-1.5 py-0.5 text-[11px] ${cls}">${fmtPct(pct)}</span>`;
     }
 
@@ -984,10 +1066,10 @@
       container.innerHTML = tabs.map(t => {
         const active = state.activeTab === t.key;
         const cls = active
-          ? "border-b-2 border-indigo-600 text-indigo-700 bg-white rounded-t-lg font-semibold"
-          : "border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 rounded-t-lg font-medium";
+          ? "border-b-2 border-indigo-600 text-indigo-700 bg-white rounded-t-lg font-semibold dark:border-indigo-400 dark:text-indigo-300 dark:bg-slate-900"
+          : "border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 rounded-t-lg font-medium dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800/70";
         const countPill = t.count !== null
-          ? `<span class="ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-200/80 text-slate-600'}">${t.count}</span>`
+          ? `<span class="ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300' : 'bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400'}">${t.count}</span>`
           : "";
         return `<button type="button" data-tab="${escapeHtml(t.key)}" class="tab-btn px-3.5 py-2.5 text-xs transition ${cls}">${escapeHtml(t.label)}${countPill}</button>`;
       }).join("");
@@ -1039,7 +1121,7 @@
       const upsides = filtered.map(s => s.avgUpsidePct).filter(v => v !== null && Number.isFinite(v));
       const avgUp = upsides.length ? upsides.reduce((a, b) => a + b, 0) / upsides.length : null;
       avgUpEl.textContent = fmtPct(avgUp);
-      avgUpEl.className = `mt-2 text-2xl font-bold tracking-tight ${(avgUp ?? 0) >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      avgUpEl.className = `mt-2 text-2xl font-bold tracking-tight ${(avgUp ?? 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
 
       const room52 = filtered.map(s => s.earn52wPct).filter(v => v !== null && Number.isFinite(v));
       const avg52 = room52.length ? room52.reduce((a, b) => a + b, 0) / room52.length : null;
@@ -1082,6 +1164,7 @@
         .sort((a, b) => b.avgUpsidePct - a.avgUpsidePct)
         .slice(0, 12);
 
+      const ct = getChartTheme();
       const ctx1 = document.getElementById("topUpsideChart").getContext("2d");
       if (topUpsideChartInst) topUpsideChartInst.destroy();
       topUpsideChartInst = new Chart(ctx1, {
@@ -1092,7 +1175,7 @@
             {
               label: "Avg Target Upside (%)",
               data: top12.map(s => Number(((s.avgUpsidePct || 0) * 100).toFixed(1))),
-              backgroundColor: "#4f46e5",
+              backgroundColor: state.theme === "dark" ? "#818cf8" : "#4f46e5",
               borderRadius: 4
             },
             {
@@ -1107,7 +1190,7 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } },
+            legend: { position: "bottom", labels: { boxWidth: 10, color: ct.textColor, font: { size: 11 } } },
             tooltip: {
               callbacks: {
                 title: (items) => {
@@ -1120,12 +1203,12 @@
           },
           scales: {
             y: {
-              grid: { color: "#f1f5f9" },
-              ticks: { callback: v => v + "%", font: { size: 10 } }
+              grid: { color: ct.gridColor },
+              ticks: { color: ct.textColor, callback: v => v + "%", font: { size: 10 } }
             },
             x: {
               grid: { display: false },
-              ticks: { font: { size: 10 } }
+              ticks: { color: ct.textColor, font: { size: 10 } }
             }
           }
         }
@@ -1153,21 +1236,21 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } }
+            legend: { position: "bottom", labels: { boxWidth: 10, color: ct.textColor, font: { size: 11 } } }
           },
           scales: {
-            x: { stacked: true, grid: { display: false }, ticks: { font: { size: 11 } } },
-            y: { stacked: true, grid: { color: "#f1f5f9" }, ticks: { precision: 0, font: { size: 10 } } }
+            x: { stacked: true, grid: { display: false }, ticks: { color: ct.textColor, font: { size: 11 } } },
+            y: { stacked: true, grid: { color: ct.gridColor }, ticks: { color: ct.textColor, precision: 0, font: { size: 10 } } }
           }
         }
       });
     }
 
     function sortIndicator(key) {
-      if (state.sortKey !== key) return `<span class="text-slate-300">↕</span>`;
+      if (state.sortKey !== key) return `<span class="text-slate-300 dark:text-slate-600">↕</span>`;
       return state.sortDir === "asc"
-        ? `<span class="text-indigo-600">↑</span>`
-        : `<span class="text-indigo-600">↓</span>`;
+        ? `<span class="text-indigo-600 dark:text-indigo-400">↑</span>`
+        : `<span class="text-indigo-600 dark:text-indigo-400">↓</span>`;
     }
 
     function renderTable(filtered) {
@@ -1247,40 +1330,40 @@
         `;
 
         tbody.innerHTML = pageRows.map((s, i) => `
-          <tr class="stock-row group cursor-pointer transition hover:bg-indigo-50/40" data-stock-id="${escapeHtml(s.id)}">
-            <td class="px-3.5 py-3 font-mono text-[11px] text-slate-400">${startIdx + i + 1}</td>
+          <tr class="stock-row group cursor-pointer transition hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30" data-stock-id="${escapeHtml(s.id)}">
+            <td class="px-3.5 py-3 font-mono text-[11px] text-slate-400 dark:text-slate-500">${startIdx + i + 1}</td>
             <td class="px-3.5 py-3">
               <div class="min-w-0">
-                <div class="font-semibold text-slate-900 group-hover:text-indigo-700 leading-snug">${escapeHtml(s.name)}</div>
+                <div class="font-semibold text-slate-900 group-hover:text-indigo-700 dark:text-slate-100 dark:group-hover:text-indigo-300 leading-snug">${escapeHtml(s.name)}</div>
                 <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                  <span class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700">${escapeHtml(s.symbol)}</span>
-                  ${s.exchange ? `<span class="rounded bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 ring-1 ring-inset ring-slate-200">${escapeHtml(s.exchange)}</span>` : ""}
+                  <span class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">${escapeHtml(s.symbol)}</span>
+                  ${s.exchange ? `<span class="rounded bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 ring-1 ring-inset ring-slate-200 dark:bg-slate-800/60 dark:text-slate-400 dark:ring-slate-700">${escapeHtml(s.exchange)}</span>` : ""}
                   ${capBadgeHtml(s.category)}
-                  ${s.sourceUrl ? `<a href="${escapeHtml(s.sourceUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-0.5 text-[10px] font-medium text-indigo-600 hover:underline">Source ↗</a>` : ""}
+                  ${s.sourceUrl ? `<a href="${escapeHtml(s.sourceUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-0.5 text-[10px] font-medium text-indigo-600 hover:underline dark:text-indigo-400">Source ↗</a>` : ""}
                 </div>
               </div>
             </td>
-            ${hasMarketCap ? `<td class="px-3.5 py-3 text-right font-mono text-slate-700 whitespace-nowrap">${fmtMarketCap(s.marketCapB) || "—"}</td>` : ""}
-            <td class="px-3.5 py-3 text-right font-mono font-medium text-slate-800 whitespace-nowrap">${fmtCurrency(s.currentPrice)}</td>
-            <td class="px-3.5 py-3 text-right font-mono font-medium text-slate-800 whitespace-nowrap">
+            ${hasMarketCap ? `<td class="px-3.5 py-3 text-right font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap">${fmtMarketCap(s.marketCapB) || "—"}</td>` : ""}
+            <td class="px-3.5 py-3 text-right font-mono font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">${fmtCurrency(s.currentPrice)}</td>
+            <td class="px-3.5 py-3 text-right font-mono font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">
               <div>${fmtCurrency(s.avgTarget)}</div>
               <div class="text-[10px] text-slate-400">${fmtSignedCurrency(s.avgUpsideAmt)}</div>
             </td>
             <td class="px-3.5 py-3 text-right whitespace-nowrap">${upsideBadgeHtml(s.avgUpsidePct)}</td>
             <td class="px-3.5 py-3 text-right whitespace-nowrap">
-              <div class="font-mono text-slate-700">${fmtCurrency(s.high52w)}</div>
-              <div class="text-[10px] ${(s.earn52wPct ?? 0) >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-medium">${fmtPct(s.earn52wPct)}</div>
+              <div class="font-mono text-slate-700 dark:text-slate-300">${fmtCurrency(s.high52w)}</div>
+              <div class="text-[10px] ${(s.earn52wPct ?? 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-medium">${fmtPct(s.earn52wPct)}</div>
             </td>
             <td class="px-3.5 py-2.5">${buildPriceRangeSvg(s)}</td>
             <td class="px-3.5 py-2.5">${buildAnalystBarSvg(s)}</td>
             <td class="px-3.5 py-3 whitespace-nowrap">${ratingBadgeHtml(s.rating)}</td>
             <td class="px-3.5 py-3 text-right whitespace-nowrap">
               ${s.orderBookNum !== null
-                ? `<span class="inline-flex rounded-md bg-teal-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-teal-800 ring-1 ring-inset ring-teal-600/20">${state.currency}${fmtInt(s.orderBookNum)} ${state.backlogUnit}</span>`
-                : `<span class="text-[11px] text-slate-400">${escapeHtml(s.orderBookRaw)}</span>`}
+                ? `<span class="inline-flex rounded-md bg-teal-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-teal-800 ring-1 ring-inset ring-teal-600/20 dark:bg-teal-950/70 dark:text-teal-300 dark:ring-teal-500/30">${state.currency}${fmtInt(s.orderBookNum)} ${state.backlogUnit}</span>`
+                : `<span class="text-[11px] text-slate-400 dark:text-slate-500">${escapeHtml(s.orderBookRaw)}</span>`}
             </td>
             <td class="px-3.5 py-3 text-center">
-              <button type="button" class="open-modal-btn inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700" data-stock-id="${escapeHtml(s.id)}">
+              <button type="button" class="open-modal-btn inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-indigo-500 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300" data-stock-id="${escapeHtml(s.id)}">
                 Charts
               </button>
             </td>
@@ -1298,30 +1381,30 @@
         `;
 
         tbody.innerHTML = pageRows.map((s, i) => `
-          <tr class="stock-row cursor-pointer transition hover:bg-indigo-50/40" data-stock-id="${escapeHtml(s.id)}">
-            <td class="px-3 py-2.5 font-mono text-[11px] text-slate-400">${startIdx + i + 1}</td>
+          <tr class="stock-row cursor-pointer transition hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30" data-stock-id="${escapeHtml(s.id)}">
+            <td class="px-3 py-2.5 font-mono text-[11px] text-slate-400 dark:text-slate-500">${startIdx + i + 1}</td>
             <td class="px-3 py-2">${buildPriceRangeSvg(s)}</td>
             <td class="px-3 py-2">${buildAnalystBarSvg(s)}</td>
             ${headers.map(h => {
               const v = s.raw[h];
-              if (v === null || v === undefined || v === "") return `<td class="px-3 py-2.5 text-slate-300">—</td>`;
+              if (v === null || v === undefined || v === "") return `<td class="px-3 py-2.5 text-slate-300 dark:text-slate-600">—</td>`;
               if (/url/i.test(h) && /^https?:\/\//i.test(String(v))) {
-                return `<td class="px-3 py-2.5 whitespace-nowrap"><a href="${escapeHtml(v)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-indigo-600 hover:underline">Open Link ↗</a></td>`;
+                return `<td class="px-3 py-2.5 whitespace-nowrap"><a href="${escapeHtml(v)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-indigo-600 hover:underline dark:text-indigo-400">Open Link ↗</a></td>`;
               }
               if (/\(%\)/.test(h) && typeof v === "number") {
                 const scaled = Math.abs(v) <= 10 ? v : v / 100;
-                return `<td class="px-3 py-2.5 font-mono whitespace-nowrap">${fmtPct(scaled, !/buy\s*\+/i.test(h))}</td>`;
+                return `<td class="px-3 py-2.5 font-mono whitespace-nowrap dark:text-slate-200">${fmtPct(scaled, !/buy\s*\+/i.test(h))}</td>`;
               }
               if (/billion\)/i.test(h) && typeof v === "number") {
-                return `<td class="px-3 py-2.5 font-mono whitespace-nowrap">${fmtMarketCap(v)}</td>`;
+                return `<td class="px-3 py-2.5 font-mono whitespace-nowrap dark:text-slate-200">${fmtMarketCap(v)}</td>`;
               }
               if (/\((?:₹|\$|usd)/i.test(h) && !/million|crore|billion/i.test(h) && typeof v === "number") {
-                return `<td class="px-3 py-2.5 font-mono whitespace-nowrap">${fmtCurrency(v)}</td>`;
+                return `<td class="px-3 py-2.5 font-mono whitespace-nowrap dark:text-slate-200">${fmtCurrency(v)}</td>`;
               }
               if (/notes/i.test(h)) {
-                return `<td class="px-3 py-2.5 min-w-[260px] max-w-xs text-[11px] text-slate-600 leading-relaxed">${escapeHtml(v)}</td>`;
+                return `<td class="px-3 py-2.5 min-w-[260px] max-w-xs text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(v)}</td>`;
               }
-              return `<td class="px-3 py-2.5 whitespace-nowrap text-slate-700">${escapeHtml(v)}</td>`;
+              return `<td class="px-3 py-2.5 whitespace-nowrap text-slate-700 dark:text-slate-200">${escapeHtml(v)}</td>`;
             }).join("")}
           </tr>
         `).join("");
@@ -1366,9 +1449,9 @@
         pagEl.innerHTML = "";
       } else {
         pagEl.innerHTML = `
-          <button type="button" id="prevPageBtn" ${state.currentPage <= 1 ? "disabled" : ""} class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 disabled:opacity-40 hover:bg-slate-50">Prev</button>
-          <span class="px-2 text-xs text-slate-500">Page ${state.currentPage} of ${totalPages}</span>
-          <button type="button" id="nextPageBtn" ${state.currentPage >= totalPages ? "disabled" : ""} class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 disabled:opacity-40 hover:bg-slate-50">Next</button>
+          <button type="button" id="prevPageBtn" ${state.currentPage <= 1 ? "disabled" : ""} class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 disabled:opacity-40 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">Prev</button>
+          <span class="px-2 text-xs text-slate-500 dark:text-slate-400">Page ${state.currentPage} of ${totalPages}</span>
+          <button type="button" id="nextPageBtn" ${state.currentPage >= totalPages ? "disabled" : ""} class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 disabled:opacity-40 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">Next</button>
         `;
         document.getElementById("prevPageBtn").addEventListener("click", () => {
           if (state.currentPage > 1) { state.currentPage--; renderAll(); }
@@ -1390,40 +1473,40 @@
       const metricsHtml = h.summaryMetrics.length ? `
         <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
           ${h.summaryMetrics.map(m => `
-            <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
-              <div class="text-[10px] font-medium text-slate-500 leading-tight">${escapeHtml(m.label)}</div>
-              <div class="mt-1 text-lg font-bold text-slate-900">${escapeHtml(m.value)}</div>
+            <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/60">
+              <div class="text-[10px] font-medium text-slate-500 dark:text-slate-400 leading-tight">${escapeHtml(m.label)}</div>
+              <div class="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100">${escapeHtml(m.value)}</div>
             </div>
           `).join("")}
         </div>
       ` : "";
 
       const disclosureHtml = h.disclosure ? `
-        <div class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5 text-xs text-slate-700 leading-relaxed">
+        <div class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5 text-xs text-slate-700 leading-relaxed dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-slate-300">
           ${escapeHtml(h.disclosure)}
         </div>
       ` : "";
 
       const tableHtml = `
-        <div class="table-scroll overflow-x-auto rounded-xl border border-slate-200">
-          <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        <div class="table-scroll overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-xs dark:divide-slate-800">
+            <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:bg-slate-950/70 dark:text-slate-400">
               <tr>
                 ${h.headers.map(col => `<th class="px-3 py-2.5 whitespace-nowrap">${escapeHtml(col)}</th>`).join("")}
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 bg-white">
+            <tbody class="divide-y divide-slate-100 bg-white dark:divide-slate-800/80 dark:bg-slate-900">
               ${h.rows.map(r => `
-                <tr class="hover:bg-slate-50/70">
+                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50">
                   ${h.headers.map(col => {
                     const v = r[col];
-                    if (v === null || v === undefined || v === "") return `<td class="px-3 py-2.5 text-slate-300">—</td>`;
+                    if (v === null || v === undefined || v === "") return `<td class="px-3 py-2.5 text-slate-300 dark:text-slate-600">—</td>`;
                     if (/action\s*type/i.test(col)) return `<td class="px-3 py-2.5 whitespace-nowrap">${actionTypeBadgeHtml(v)}</td>`;
-                    if (/url/i.test(col) && /^https?:\/\//i.test(String(v))) return `<td class="px-3 py-2.5 whitespace-nowrap"><a href="${escapeHtml(v)}" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 hover:underline">Source ↗</a></td>`;
+                    if (/url/i.test(col) && /^https?:\/\//i.test(String(v))) return `<td class="px-3 py-2.5 whitespace-nowrap"><a href="${escapeHtml(v)}" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">Source ↗</a></td>`;
                     if (/change\s*\(%\)/i.test(col) && typeof v === "number") return `<td class="px-3 py-2.5 font-mono whitespace-nowrap">${upsideBadgeHtml(v)}</td>`;
-                    if (/target\s*\(/i.test(col) && typeof v === "number") return `<td class="px-3 py-2.5 font-mono whitespace-nowrap">${fmtCurrency(v)}</td>`;
-                    if (/notes/i.test(col)) return `<td class="px-3 py-2.5 min-w-[220px] max-w-xs text-[11px] text-slate-600 leading-relaxed">${escapeHtml(v)}</td>`;
-                    return `<td class="px-3 py-2.5 whitespace-nowrap text-slate-700">${escapeHtml(v)}</td>`;
+                    if (/target\s*\(/i.test(col) && typeof v === "number") return `<td class="px-3 py-2.5 font-mono whitespace-nowrap dark:text-slate-200">${fmtCurrency(v)}</td>`;
+                    if (/notes/i.test(col)) return `<td class="px-3 py-2.5 min-w-[220px] max-w-xs text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(v)}</td>`;
+                    return `<td class="px-3 py-2.5 whitespace-nowrap text-slate-700 dark:text-slate-200">${escapeHtml(v)}</td>`;
                   }).join("")}
                 </tr>
               `).join("")}
@@ -1434,7 +1517,7 @@
 
       container.innerHTML = `
         <div class="space-y-4">
-          <h2 class="text-base font-bold text-slate-900">${escapeHtml(h.title)}</h2>
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">${escapeHtml(h.title)}</h2>
           ${disclosureHtml}
           ${metricsHtml}
           ${tableHtml}
@@ -1451,29 +1534,29 @@
       let html = "";
       state.readMe.forEach((row, idx) => {
         if (idx === 0 && row.length === 1) {
-          html += `<h2 class="text-base font-bold text-slate-900">${escapeHtml(row[0])}</h2>`;
+          html += `<h2 class="text-base font-bold text-slate-900 dark:text-slate-100">${escapeHtml(row[0])}</h2>`;
         } else if (idx === 1 && row.length === 1) {
-          html += `<p class="text-xs text-slate-500 -mt-2">${escapeHtml(row[0])}</p>`;
+          html += `<p class="text-xs text-slate-500 dark:text-slate-400 -mt-2">${escapeHtml(row[0])}</p>`;
         } else if (row.length === 1) {
           const isDisclaimer = String(row[0]).toLowerCase().includes("not constitute investment advice");
           if (isDisclaimer) {
-            html += `<div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-950 leading-relaxed">${escapeHtml(row[0])}</div>`;
+            html += `<div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-950 leading-relaxed dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">${escapeHtml(row[0])}</div>`;
           } else {
-            html += `<h3 class="pt-3 text-xs font-bold uppercase tracking-wider text-indigo-700 border-b border-indigo-100 pb-1.5">${escapeHtml(row[0])}</h3>`;
+            html += `<h3 class="pt-3 text-xs font-bold uppercase tracking-wider text-indigo-700 border-b border-indigo-100 pb-1.5 dark:text-indigo-400 dark:border-indigo-900/60">${escapeHtml(row[0])}</h3>`;
           }
         } else {
           const isDisclaimer = String(row[0]).toLowerCase().includes("disclaimer");
           if (isDisclaimer) {
             html += `
-              <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-950 leading-relaxed">
+              <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-950 leading-relaxed dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
                 <strong class="block mb-1">${escapeHtml(row[0])}</strong>
                 ${escapeHtml(row.slice(1).join(" — "))}
               </div>`;
           } else {
             html += `
-              <div class="grid grid-cols-1 gap-1 sm:grid-cols-12 rounded-lg bg-slate-50/80 px-3.5 py-2.5 text-xs">
-                <div class="sm:col-span-3 font-semibold text-slate-800">${escapeHtml(row[0])}</div>
-                <div class="sm:col-span-9 text-slate-600 leading-relaxed">${escapeHtml(row.slice(1).join(" • "))}</div>
+              <div class="grid grid-cols-1 gap-1 sm:grid-cols-12 rounded-lg bg-slate-50/80 px-3.5 py-2.5 text-xs dark:bg-slate-800/60">
+                <div class="sm:col-span-3 font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(row[0])}</div>
+                <div class="sm:col-span-9 text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(row.slice(1).join(" • "))}</div>
               </div>`;
           }
         }
@@ -1509,6 +1592,7 @@
     }
 
     function openStockModal(s) {
+      state.activeModalStock = s;
       const modal = document.getElementById("stockModal");
       document.getElementById("modalStockName").textContent = s.name;
       document.getElementById("modalSymbolBadge").textContent = s.exchange ? `${s.exchange}: ${s.symbol}` : s.symbol;
@@ -1520,29 +1604,29 @@
         <span>Screener: <strong>${escapeHtml(s.screener)}</strong></span>
         <span>Price Date: <strong>${escapeHtml(s.priceDate)}</strong></span>
         <span>Target Date: <strong>${escapeHtml(s.targetDate)}</strong></span>
-        ${s.sourceUrl ? `<a href="${escapeHtml(s.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">Open Source Page ↗</a>` : ""}
+        ${s.sourceUrl ? `<a href="${escapeHtml(s.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Open Source Page ↗</a>` : ""}
       `;
 
       document.getElementById("modalKpiGrid").innerHTML = `
-        <div class="rounded-xl border border-slate-200 bg-white p-3">
-          <div class="text-[11px] text-slate-500">Current Share Price</div>
-          <div class="mt-1 text-lg font-bold text-slate-900 font-mono">${fmtCurrency(s.currentPrice)}</div>
+        <div class="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-800/60">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Current Share Price</div>
+          <div class="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100 font-mono">${fmtCurrency(s.currentPrice)}</div>
           <div class="text-[11px] text-slate-400">As of ${escapeHtml(s.priceDate)}</div>
         </div>
-        <div class="rounded-xl border border-slate-200 bg-white p-3">
-          <div class="text-[11px] text-slate-500">Avg Analyst Target</div>
-          <div class="mt-1 text-lg font-bold ${(s.avgUpsidePct ?? 0) >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-mono">${fmtCurrency(s.avgTarget)}</div>
-          <div class="text-[11px] font-medium ${(s.avgUpsidePct ?? 0) >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtSignedCurrency(s.avgUpsideAmt)} (${fmtPct(s.avgUpsidePct)})</div>
+        <div class="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-800/60">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Avg Analyst Target</div>
+          <div class="mt-1 text-lg font-bold ${(s.avgUpsidePct ?? 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-mono">${fmtCurrency(s.avgTarget)}</div>
+          <div class="text-[11px] font-medium ${(s.avgUpsidePct ?? 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${fmtSignedCurrency(s.avgUpsideAmt)} (${fmtPct(s.avgUpsidePct)})</div>
         </div>
-        <div class="rounded-xl border border-slate-200 bg-white p-3">
-          <div class="text-[11px] text-slate-500">52-Week High</div>
-          <div class="mt-1 text-lg font-bold text-slate-900 font-mono">${fmtCurrency(s.high52w)}</div>
-          <div class="text-[11px] text-amber-600 font-medium">Room: ${fmtPct(s.earn52wPct)}</div>
+        <div class="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-800/60">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">52-Week High</div>
+          <div class="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100 font-mono">${fmtCurrency(s.high52w)}</div>
+          <div class="text-[11px] text-amber-600 dark:text-amber-400 font-medium">Room: ${fmtPct(s.earn52wPct)}</div>
         </div>
-        <div class="rounded-xl border border-slate-200 bg-white p-3">
-          <div class="text-[11px] text-slate-500">Buy + Strong Buy</div>
-          <div class="mt-1 text-lg font-bold text-indigo-700">${fmtPct(s.buyStrongBuyPct, false)}</div>
-          <div class="text-[11px] text-slate-500">${s.strongBuy + s.buy} of ${s.totalAnalysts} analysts</div>
+        <div class="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-800/60">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Buy + Strong Buy</div>
+          <div class="mt-1 text-lg font-bold text-indigo-700 dark:text-indigo-400">${fmtPct(s.buyStrongBuyPct, false)}</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">${s.strongBuy + s.buy} of ${s.totalAnalysts} analysts</div>
         </div>
       `;
 
@@ -1557,7 +1641,7 @@
       document.getElementById("modalAllFields").innerHTML = Object.entries(s.raw).map(([k, v]) => {
         let display = v === null || v === undefined || v === "" ? "—" : escapeHtml(v);
         if (/url/i.test(k) && /^https?:\/\//i.test(String(v))) {
-          display = `<a href="${escapeHtml(v)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline break-all">${escapeHtml(v)}</a>`;
+          display = `<a href="${escapeHtml(v)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline dark:text-indigo-400 break-all">${escapeHtml(v)}</a>`;
         } else if (/\(%\)/.test(k) && typeof v === "number") {
           const scaled = Math.abs(v) <= 10 ? v : v / 100;
           display = fmtPct(scaled, !/buy\s*\+/i.test(k));
@@ -1567,9 +1651,9 @@
           display = fmtCurrency(v);
         }
         return `
-          <div class="rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2">
+          <div class="rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2 dark:border-slate-800 dark:bg-slate-800/50">
             <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">${escapeHtml(k)}</div>
-            <div class="mt-0.5 text-xs font-medium text-slate-800 break-words">${display}</div>
+            <div class="mt-0.5 text-xs font-medium text-slate-800 dark:text-slate-200 break-words">${display}</div>
           </div>
         `;
       }).join("");
@@ -1577,9 +1661,10 @@
       modal.classList.remove("hidden");
       modal.classList.add("flex");
 
+      const ct = getChartTheme();
       const priceItems = [
         { label: "Lowest Target", val: s.lowTarget, color: "#94a3b8" },
-        { label: "Current Price", val: s.currentPrice, color: "#4f46e5" },
+        { label: "Current Price", val: s.currentPrice, color: state.theme === "dark" ? "#818cf8" : "#4f46e5" },
         { label: "Avg Target", val: s.avgTarget, color: (s.avgUpsidePct ?? 0) >= 0 ? "#10b981" : "#f43f5e" },
         { label: "52W High", val: s.high52w, color: "#f59e0b" },
         { label: "Highest Target", val: s.highTarget, color: "#059669" }
@@ -1606,8 +1691,8 @@
             tooltip: { callbacks: { label: (ctx) => fmtCurrency(ctx.parsed.y) } }
           },
           scales: {
-            y: { grid: { color: "#e2e8f0" }, ticks: { callback: v => state.currency + v, font: { size: 10 } } },
-            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+            y: { grid: { color: ct.modalGridColor }, ticks: { color: ct.textColor, callback: v => state.currency + v, font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { color: ct.textColor, font: { size: 10 } } }
           }
         }
       });
@@ -1622,7 +1707,7 @@
             data: [s.strongBuy, s.buy, s.hold, s.sell, s.strongSell],
             backgroundColor: ["#059669", "#34d399", "#fbbf24", "#fb923c", "#f43f5e"],
             borderWidth: 2,
-            borderColor: "#ffffff"
+            borderColor: ct.doughnutBorder
           }]
         },
         options: {
@@ -1630,13 +1715,14 @@
           maintainAspectRatio: false,
           cutout: "62%",
           plugins: {
-            legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } }
+            legend: { position: "bottom", labels: { boxWidth: 10, color: ct.textColor, font: { size: 10 } } }
           }
         }
       });
     }
 
     function closeStockModal() {
+      state.activeModalStock = null;
       const modal = document.getElementById("stockModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
@@ -1715,10 +1801,17 @@
         showToast("Loaded sample workbook: " + SAMPLE_WORKBOOK.fileName, "info");
       });
 
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      themeToggleBtn.setAttribute("aria-pressed", String(state.theme === "dark"));
+      themeToggleBtn.setAttribute("aria-label", state.theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+      themeToggleBtn.addEventListener("click", () => {
+        applyTheme(state.theme === "dark" ? "light" : "dark", true);
+      });
+
       document.getElementById("clearDataBtn").addEventListener("click", () => {
         loadWorkbookData("No file loaded", {}, null, [], false);
         document.getElementById("activeFileBadge").textContent = "Waiting for upload";
-        document.getElementById("activeFileBadge").className = "inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600";
+        document.getElementById("activeFileBadge").className = "inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300";
         showToast("Cleared dashboard. Upload an Excel file to begin.", "info");
       });
 
@@ -1729,13 +1822,13 @@
       viewCompactBtn.addEventListener("click", () => {
         state.viewMode = "compact";
         viewCompactBtn.className = "rounded-md px-2.5 py-1 font-medium transition bg-indigo-600 text-white";
-        viewAllColsBtn.className = "rounded-md px-2.5 py-1 font-medium transition text-slate-600 hover:text-slate-900";
+        viewAllColsBtn.className = "rounded-md px-2.5 py-1 font-medium transition text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100";
         renderAll();
       });
       viewAllColsBtn.addEventListener("click", () => {
         state.viewMode = "all";
         viewAllColsBtn.className = "rounded-md px-2.5 py-1 font-medium transition bg-indigo-600 text-white";
-        viewCompactBtn.className = "rounded-md px-2.5 py-1 font-medium transition text-slate-600 hover:text-slate-900";
+        viewCompactBtn.className = "rounded-md px-2.5 py-1 font-medium transition text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100";
         renderAll();
       });
 
